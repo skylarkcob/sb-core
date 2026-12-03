@@ -562,7 +562,22 @@ function hocwp_theme_dev_export_database($db_name = '')
 		$root = 'mysqldump';
 	}
 
-	$cmd = $root . " -u$user -p$pass $name > $dir";
+	$cmd = $root;
+
+	$hosts = DB_HOST;
+
+	// Check if DB_HOST contains a port number
+	if (str_contains($hosts, ':')) {
+		$hosts = explode(':', $hosts);
+		$host = array_shift($hosts);
+		$port = array_pop($hosts);
+
+		if (!empty($host) && !empty($port)) {
+			$cmd .= " -h$host -P$port";
+		}
+	}
+
+	$cmd .= " -u$user -p$pass $name > $dir";
 
 	exec($cmd);
 }
